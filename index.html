@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PilahPintar - Media Edukasi Pemilahan Sampah Organik & Anorganik Anak SD</title>
+    <meta name="description" content="Web game & media edukasi interaktif pemilahan sampah organik dan anorganik untuk anak sekolah dasar (SD). Didesain seru dengan animasi, efek suara, kuis, dan lencana.">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="app-header">
+        <div class="logo-brand-group">
+            <div class="header-logos">
+                <img src="assets/logo_kkn.png" alt="Logo KKN 174" class="header-logo-img">
+                <img src="assets/logo_lppm_umm.png" alt="Logo LPPM UMM" class="header-logo-img lppm">
+            </div>
+            <div class="logo-brand" onclick="eduController.switchView('home')">
+                <span class="logo-icon">🌿</span>
+                <h1 class="logo-title">Pilah<span>Pintar</span></h1>
+            </div>
+        </div>
+
+        <nav class="nav-tabs">
+            <button class="nav-tab active" data-view="home">🏠 Beranda</button>
+            <button class="nav-tab" data-view="game">🎮 Main Game</button>
+            <button class="nav-tab" data-view="learn">📖 Modul Belajar</button>
+            <button class="nav-tab" data-view="dictionary">🔍 Kamus Sampah</button>
+            <button class="nav-tab" data-view="quiz">🏆 Kuis & Lencana</button>
+        </nav>
+
+        <button class="audio-toggle-btn" id="audio-toggle" title="Suara Musik" onclick="soundManager.toggleMute(); this.innerText = soundManager.muted ? '🔇' : '🔊';">🔊</button>
+    </header>
+
+    <main class="app-container">
+
+        <!-- ==================== VIEW 1: HOME ==================== -->
+        <section id="view-home" class="app-view active-view">
+            <div class="hero-section">
+                <div class="hero-content">
+                    <span class="hero-badge">🎓 KKN 174 Kilensari Situbondo 2026 • LPPM Universitas Muhammadiyah Malang</span>
+                    <h2 class="hero-title">Petualangan Memilah Sampah Ceria!</h2>
+                    <p class="hero-subtitle">
+                        Yuk belajar membedakan <strong>Sampah Organik</strong> dan <strong>Anorganik</strong> dengan cara yang sangat seru! Geser sampah ke tempatnya, raih skor tertinggi, dan dapatkan Lencana Pahlawan Lingkungan!
+                    </p>
+                    <div class="hero-buttons">
+                        <button class="btn-primary-pop" onclick="eduController.switchView('game'); wasteGame.startLevel(1);">
+                            🎮 Mulai Bermain!
+                        </button>
+                        <button class="btn-secondary-pop" onclick="eduController.switchView('learn')">
+                            📖 Belajar Dulu
+                        </button>
+                    </div>
+                </div>
+
+                <div class="hero-mascot-box">
+                    <div class="speech-bubble">
+                        Hai! Aku Bobi si Eco-Robot! Mari kita jaga bumi bersama! 🌍✨
+                    </div>
+                    <img src="mascot.jpg" alt="Eco Robot Mascot" class="mascot-hero-img">
+                </div>
+            </div>
+
+            <h3 class="feature-section-title">✨ Mengapa Pemilahan Sampah Itu Penting? ✨</h3>
+            <div class="feature-grid">
+                <div class="feature-card" onclick="eduController.switchView('learn')">
+                    <div class="feature-icon">🌱</div>
+                    <h3>Sampah Organik</h3>
+                    <p>Berasal dari sisa buah, makanan, dan daun. Bisa membusuk alami dan diolah jadi pupuk kompos yang menyuburkan tanah!</p>
+                </div>
+                <div class="feature-card" onclick="eduController.switchView('learn')">
+                    <div class="feature-icon">♻️</div>
+                    <h3>Sampah Anorganik</h3>
+                    <p>Berasal dari plastik, kaleng, dan kaca. Butuh ratusan tahun untuk terurai, sehingga harus didaur ulang menjadi produk baru!</p>
+                </div>
+                <div class="feature-card" onclick="eduController.switchView('game')">
+                    <div class="feature-icon">🎮</div>
+                    <h3>Game Drag & Drop</h3>
+                    <p>Uji ketangkasanmu menggeser contoh sampah ke tong hijau atau tong kuning/biru dengan efek suara gembira!</p>
+                </div>
+                <div class="feature-card" onclick="eduController.switchView('quiz')">
+                    <div class="feature-icon">🏆</div>
+                    <h3>Sertifikat Pahlawan</h3>
+                    <p>Selesaikan kuis interaktif dan dapatkan sertifikat Pahlawan Lingkungan digital dengan namamu!</p>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ==================== VIEW 2: GAME ARENA ==================== -->
+        <section id="view-game" class="app-view">
+            <!-- HUD Stats -->
+            <div class="game-hud">
+                <div class="hud-item">
+                    <span>🏆 SKOR:</span>
+                    <span id="game-score" class="hud-val">0</span>
+                </div>
+                <div class="hud-item">
+                    <span>🔥 COMBO:</span>
+                    <span id="game-streak" class="hud-val">0x</span>
+                </div>
+                <div class="hud-item">
+                    <span>⏱️ WAKTU:</span>
+                    <span id="game-timer" class="hud-val">60</span>s
+                </div>
+                <div class="hud-item">
+                    <span>HATI:</span>
+                    <span id="game-lives">❤️ ❤️ ❤️</span>
+                </div>
+            </div>
+
+            <!-- Game Arena Grid -->
+            <div class="game-arena">
+                <!-- Conveyor Area -->
+                <div class="conveyor-area">
+                    <div class="arena-title">
+                        <span id="level-title">Level 1: Kantin Sekolah</span>
+                        <span style="font-size: 14px;">💡 Geser atau Sentuh Sampah</span>
+                    </div>
+
+                    <div id="waste-conveyor" class="waste-items-grid">
+                        <!-- Item Cards render here dynamically -->
+                    </div>
+                </div>
+
+                <!-- Bins Sidebar -->
+                <div class="bins-sidebar">
+                    <div id="bin-organic" class="trash-bin organic" data-category="organik">
+                        <div class="bin-icon-wrap">🌿</div>
+                        <h3 class="bin-title">ORGANIK</h3>
+                        <p class="bin-sub">Tong Hijau (Alami)</p>
+                    </div>
+
+                    <div id="bin-anorganic" class="trash-bin anorganic" data-category="anorganik">
+                        <div class="bin-icon-wrap">♻️</div>
+                        <h3 class="bin-title">ANORGANIK</h3>
+                        <p class="bin-sub">Tong Kuning / Biru</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mascot Speech Bar -->
+            <div class="game-mascot-bar">
+                <img src="mascot.jpg" alt="Mascot Game" class="game-mascot-thumb" id="mascot-img-game">
+                <div class="game-speech" id="mascot-speech">
+                    Semangat! Geser contoh sampah di atas ke Tempat Sampah yang sesuai ya!
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ==================== VIEW 3: MODUL BELAJAR ==================== -->
+        <section id="view-learn" class="app-view">
+            <h2 style="font-family: 'Fredoka', cursive; font-size: 32px; text-align: center; margin-bottom: 8px;">📖 Pelajari Cara Memilah Sampah</h2>
+            <p style="text-align: center; color: var(--text-muted); margin-bottom: 24px;">Anak-anak hebat tahu cara membedakan sampah alami dan buatan!</p>
+
+            <div id="edu-cards-container" class="edu-cards-grid">
+                <!-- Edu cards generated dynamically via src/edu.js -->
+            </div>
+        </section>
+
+
+        <!-- ==================== VIEW 4: KAMUS SAMPAH ==================== -->
+        <section id="view-dictionary" class="app-view">
+            <h2 style="font-family: 'Fredoka', cursive; font-size: 32px; text-align: center; margin-bottom: 8px;">🔍 Ensiklopedia Sampah Cerdas</h2>
+            <p style="text-align: center; color: var(--text-muted); margin-bottom: 24px;">Cari tahu berapa lama sampah di sekitar kita membusuk!</p>
+
+            <div class="dict-controls">
+                <input type="text" id="dict-search" class="dict-search-input" placeholder="🔍 Cari nama sampah (misal: botol, pisang, daun)...">
+
+                <div class="dict-filter-group">
+                    <button class="dict-filter-btn active" data-category="all">Semua Sampah</button>
+                    <button class="dict-filter-btn" data-category="organik">🌱 Organik</button>
+                    <button class="dict-filter-btn" data-category="anorganik">♻️ Anorganik</button>
+                </div>
+            </div>
+
+            <div id="dict-grid" class="dict-grid">
+                <!-- Dictionary cards render here -->
+            </div>
+        </section>
+
+
+        <!-- ==================== VIEW 5: KUIS & LENCANA ==================== -->
+        <section id="view-quiz" class="app-view">
+            <div class="quiz-container">
+                <div id="quiz-box">
+                    <!-- Quiz rendered dynamically via src/edu.js -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer Credits -->
+    <footer class="app-footer">
+        <div class="footer-content">
+            <div class="footer-logos">
+                <img src="assets/logo_kkn.png" alt="Logo KKN 174 Kilensari">
+                <img src="assets/logo_lppm_umm.png" alt="Logo LPPM UMM" class="lppm-footer">
+            </div>
+            <div class="footer-text">
+                <p><strong>PilahPintar</strong> - Media Edukasi & Socialization Pemilahan Sampah Organik & Anorganik Anak SD</p>
+                <p class="footer-subtext">Disusun & Dikembangkan oleh <strong>Kelompok KKN 174 Kilensari - Situbondo 2026</strong></p>
+                <p class="footer-subtext">Lembaga Penelitian dan Pengabdian kepada Masyarakat (LPPM) Universitas Muhammadiyah Malang</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal 1: Result Game Over / Victory -->
+    <div id="modal-result" class="modal-overlay">
+        <div class="modal-content">
+            <button class="btn-close-modal" onclick="document.getElementById('modal-result').classList.remove('active')">&times;</button>
+            <h2 id="result-title" style="font-family: 'Fredoka', cursive; font-size: 28px;">🏆 Hasil Permainan</h2>
+            <div id="result-stars" class="result-stars">⭐⭐⭐</div>
+            <div id="result-score" style="font-family: 'Fredoka', cursive; font-size: 22px; color: var(--accent-orange);">Skor: 0</div>
+            <p id="result-desc" style="margin: 16px 0; font-size: 15px; color: var(--text-dark);"></p>
+
+            <div style="display: flex; gap: 12px; justify-content: center; margin-top: 20px;">
+                <button class="btn-secondary-pop" onclick="document.getElementById('modal-result').classList.remove('active'); wasteGame.startLevel(wasteGame.level);">Ulangi 🔄</button>
+                <button id="btn-next-level" class="btn-primary-pop" onclick="document.getElementById('modal-result').classList.remove('active'); wasteGame.startLevel(wasteGame.level + 1);">Level Berikutnya ➡️</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: Item Detail Popup -->
+    <div id="modal-item-detail" class="modal-overlay">
+        <div class="modal-content">
+            <button class="btn-close-modal" onclick="document.getElementById('modal-item-detail').classList.remove('active')">&times;</button>
+            <div id="detail-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="src/audio.js"></script>
+    <script src="src/data.js"></script>
+    <script src="src/game.js"></script>
+    <script src="src/edu.js"></script>
+    <script>
+        // Initialize default state
+        document.addEventListener('DOMContentLoaded', () => {
+            eduController.renderEduModule();
+        });
+    </script>
+</body>
+</html>
